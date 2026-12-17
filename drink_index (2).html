@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>飲料店簡單題目</title>
+  <style>
+    /* 飲料店專屬背景：清爽薄荷綠與珍珠氣泡波卡圓點 */
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background-color: #2a9d8f;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.25) 14%, transparent 15%),
+        radial-gradient(rgba(255, 224, 102, 0.22) 14%, transparent 15%);
+      background-size: 56px 56px;
+      background-position: 0 0, 28px 28px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: #f4fbf9;
+      color: #13423c;
+      width: 92%;
+      max-width: 520px;
+      padding: 30px 26px;
+      border-radius: 20px;
+      box-shadow: 0 14px 40px rgba(10, 45, 40, 0.35);
+      text-align: center;
+      border: 4px solid #ffe066;
+    }
+
+    h1 { margin: 0 0 8px; color: #1b6b61; font-size: 26px; }
+    .progress { color: #3b7a72; font-size: 15px; margin-bottom: 16px; }
+
+    .question {
+      font-size: 23px;
+      font-weight: bold;
+      line-height: 1.5;
+      color: #0e332e;
+      margin: 14px 0 22px;
+      padding: 18px;
+      background: #dcf2ed;
+      border-radius: 14px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      padding: 14px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: #21867a;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    button:hover { background: #18665c; }
+    button:active { transform: scale(0.96); }
+
+    .feedback {
+      margin-top: 16px;
+      font-size: 18px;
+      font-weight: bold;
+      min-height: 26px;
+    }
+
+    .back-btn {
+      margin-top: 18px;
+      background: #f4a261;
+      color: #1f2933;
+      width: 100%;
+      font-size: 17px;
+    }
+    .back-btn:hover { background: #e08d4b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>TEA 飲料店簡單題目</h1>
+    <div class="progress" id="progress">第 1 / 5 題</div>
+    <div class="question" id="question">載入中...</div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="back-btn" id="back-btn">提早離開回小鎮</button>
+  </div>
+
+  <script>
+    // 飲料店題目：簡單飲料與計價題
+    const TOTAL = 5;
+    let current = 0;
+    let score = 0;
+    let locked = false;
+
+    const progressEl = document.getElementById('progress');
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const feedbackEl = document.getElementById('feedback');
+
+    const questions = [
+      {
+        text: '一杯紅茶 30 元，買 2 杯一共幾元？',
+        answer: '60 元',
+        options: ['50 元', '60 元', '70 元', '80 元']
+      },
+      {
+        text: '珍珠奶茶裡的「珍珠」主要是用什麼做的？',
+        answer: '地瓜粉或樹薯粉',
+        options: ['地瓜粉或樹薯粉', '玻璃珠', '小石頭', '奶油球']
+      },
+      {
+        text: '點飲料時「去冰」代表什麼意思？',
+        answer: '不加冰塊',
+        options: ['不加冰塊', '冰塊加倍', '熱飲', '加珍珠']
+      },
+      {
+        text: '檸檬綠茶 45 元，付 50 元找回幾元？',
+        answer: '5 元',
+        options: ['5 元', '10 元', '15 元', '20 元']
+      },
+      {
+        text: '喝完飲料後的塑膠杯或吸管應該怎麼處理？',
+        answer: '做好垃圾與回收分類',
+        options: ['做好垃圾與回收分類', '隨手丟在地上', '塞進草叢裡', '丟進噴水池']
+      }
+    ].sort(() => Math.random() - 0.5);
+
+    function showQuestion() {
+      locked = false;
+      feedbackEl.textContent = '';
+      if (current >= TOTAL) {
+        window.parent.postMessage({ type: 'drink-cleared', score, total: TOTAL }, '*');
+        return;
+      }
+      const q = questions[current];
+      progressEl.textContent = `第 ${current + 1} / ${TOTAL} 題（目前得分：${score}）`;
+      questionEl.textContent = q.text;
+      optionsEl.innerHTML = '';
+
+      [...q.options].sort(() => Math.random() - 0.5).forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (locked) return;
+          locked = true;
+          if (opt === q.answer) {
+            score++;
+            feedbackEl.style.color = '#1b7a3d';
+            feedbackEl.textContent = '答對了！';
+          } else {
+            feedbackEl.style.color = '#c84b31';
+            feedbackEl.textContent = `答錯了，答案是：${q.answer}`;
+          }
+          current++;
+          setTimeout(showQuestion, 800);
+        };
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      window.parent.postMessage({ type: 'drink-cleared', score, total: TOTAL }, '*');
+    });
+
+    showQuestion();
+  </script>
+</body>
+</html>
